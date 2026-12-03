@@ -18,7 +18,7 @@ make docs                                            # Generate and serve docume
 `make test` wraps `scripts/test.py`, which drives competitive-verifier:
 
 - **No manual preparation.** Untracked sources under `tools/` and `tests/` (and `docs/*.md` for `make docs`) are included automatically: competitive-verifier finds files through `git ls-files`, so the script registers them with `--intent-to-add` in a temporary copy of the index and runs git and competitive-verifier against that copy. Your own index is never modified. Dependencies are read from the `#include` lines on every run, so adding files or changing includes needs no extra step.
-- **Regression (no `FILES`)** re-runs a test for each compiler whose previous result failed or is older than one of the test's dependencies or `.verify-helper/config.toml`. Results are kept in `.competitive-verifier/local/result.json`.
+- **Regression (no `FILES`)** re-runs a test for each compiler whose previous result failed or is older than one of the test's dependencies or `.competitive-verifier/config.toml`. Results are kept in `.competitive-verifier/local/result.json`.
 - **Focused (`FILES`)** always re-runs the selected tests. `FILES` accepts tests, headers (including deleted ones), and directories. The results are also recorded, so a later regression run does not repeat them.
 - **Output**: one line per failure and a final summary. The exit status is non-zero when anything fails. The failure lines look like this:
   - `FAILED <test> [<compiler>]: <reason> (log: <path>)` for a test that ran, where the reason is a compile error, a failed test, the judge verdicts, missing test cases, or a timeout.
@@ -29,7 +29,7 @@ make docs                                            # Generate and serve docume
 - **Duration**: a regression after touching a widely included header, or a run over all tests, can take around 10 minutes. From a shell tool with a short timeout, run it in the background. If the run is stopped (Ctrl-C, SIGTERM, or SIGHUP), the completed results are kept.
 - Tests with the `IGNORE` attribute (currently the AtCoder PROBLEM tests, whose test cases are unavailable) are never run.
 
-The `pre-commit` hook in `.githooks/` runs the regression when the commit touches `tools/`, `tests/`, or `.verify-helper/`. It finishes in seconds if `make test` has already passed. It tests the working tree, not only the staged changes, so an unrelated failing work-in-progress test also blocks the commit. The hook is active when `core.hooksPath` is set to `.githooks`; the dev container sets this up.
+The `pre-commit` hook in `.githooks/` runs the regression when the commit touches `tools/`, `tests/`, or `.competitive-verifier/`. It finishes in seconds if `make test` has already passed. It tests the working tree, not only the staged changes, so an unrelated failing work-in-progress test also blocks the commit. The hook is active when `core.hooksPath` is set to `.githooks`; the dev container sets this up.
 
 **Debugging a single test by hand:**
 

@@ -46,7 +46,7 @@ jobs:
                 lib
                 template
           # If you have config.toml
-          config: .verify-helper/config.toml
+          config: .competitive-verifier/config.toml
       - name: parse-doxygen
         uses: competitive-verifier/actions/parse-doxygen@v2
         with:

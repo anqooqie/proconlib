@@ -29,7 +29,7 @@ import threading
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CONFIG = ".verify-helper/config.toml"
+CONFIG = ".competitive-verifier/config.toml"
 LOCAL = ROOT / ".competitive-verifier" / "local"
 VERIFY_FILES = LOCAL / "verify_files.json"
 RESULT = LOCAL / "result.json"
