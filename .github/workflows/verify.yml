@@ -129,6 +129,7 @@ jobs:
           split-index: ${{ matrix.index }}
           timeout: 1800
           prev-result: ${{ steps.restore-cached-results.outputs.cache-hit && 'merged-result.json' || ''}}
+          hash: true
         env:
           YUKICODER_TOKEN: ${{secrets.YUKICODER_TOKEN}}
 
