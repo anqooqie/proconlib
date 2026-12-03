@@ -44,6 +44,7 @@ INCLUDE_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.MULTILINE)
 IGNORE_RE = re.compile(r"^//[ \t]*competitive-verifier:[ \t]*IGNORE\b", re.MULTILINE)
 FAILURE_RE = re.compile(r'Failed to (compile|test): .*?verification=\{"name":"([^"]+)"')
 FAILURE_KINDS = {"compile": "compile error", "test": "test failed"}
+NOT_DOWNLOADED_RE = re.compile(r"The test data of .* is not downloaded")
 # フックの中では git がこれらを設定する。Library Checker の問題リポジトリへの git pull などに漏らさない。
 REPOSITORY_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
                   "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_PREFIX")
@@ -217,7 +218,7 @@ def uniquify(files):
     """同じ問題を参照するテストどうしが実行ファイルを共有しないよう、problem 検証の実行ファイル名をテストとコンパイラごとに分ける。
 
     名前にはリポジトリの場所も含めて、別の worktree での実行と pkill で取り違えないようにする。
-    competitive-verifier 4.1.2 では、compile は引数のリストで、command は実行ファイルのパスの文字列。
+    competitive-verifier が出力する compile は引数のリストで、command は実行ファイルのパスの文字列。
     """
     for path, info in files.items():
         for verification in info.get("verification", []):
@@ -350,6 +351,9 @@ class Runner:
             result = json.loads(output.read_text())["files"][path]
         except (OSError, KeyError, ValueError):
             return failed_result(names, started), {}
+        # テストケースが未取得なら、competitive-verifier は検証ごとではなくファイル単位で結果を 1 件返す
+        if any(v.get("verification_name") is None for v in result["verifications"]):
+            return failed_result(names, started), {}
         reasons = {}
         problems = {v["name"] for v in entry["verification"] if v["type"] == "problem"}
         for verification in result["verifications"]:
@@ -393,9 +397,13 @@ def describe(path, verification, reasons):
     if bad:
         shown = ", ".join(f"{t['status']} on {t['name']}" for t in bad[:3])
         return shown + (f", and {len(bad) - 3} more" if len(bad) > 3 else "")
-    for kind, failed in FAILURE_RE.findall(log_path(path).read_text(errors="replace")):
+    log = log_path(path).read_text(errors="replace")
+    for kind, failed in FAILURE_RE.findall(log):
         if failed == name:
             return FAILURE_KINDS[kind]
+    # ファイル単位の失敗は検証名を伴わないので、ログ全体から理由を探す
+    if NOT_DOWNLOADED_RE.search(log):
+        return f"no test cases; see {(RUN / 'download.log').relative_to(ROOT)} for the download"
     return "see the log"
 
 
