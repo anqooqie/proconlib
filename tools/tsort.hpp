@@ -92,9 +92,10 @@ namespace tools {
         graph[edge.from] |= u32(1) << edge.to;
       }
 
-      std::vector<R> dp(tools::pow2(this->size()));
+      const u32 states = tools::pow2(this->size());
+      std::vector<R> dp(states);
       dp[0] = R(1);
-      for (u32 state = 1; state < tools::pow2(this->size()); ++state) {
+      for (u32 state = 1; state < states; ++state) {
         dp[state] = R(0);
         for (int v = 0; v < this->size(); ++v) {
           if (const auto prev_state = state & ~(u32(1) << v); ((state >> v) & 1) && !(graph[v] & prev_state)) {
@@ -103,7 +104,7 @@ namespace tools {
         }
       }
 
-      return dp[tools::pow2(this->size()) - 1];
+      return dp[states - 1];
     }
   };
 }

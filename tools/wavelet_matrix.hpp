@@ -133,8 +133,8 @@ namespace tools {
       assert(0 <= k && k < rid - lid);
 
       for (int h = this->lg(); h --> 0;) {
-        const auto l0 = this->m_bvs[h].rank0(lid);
-        const auto r0 = this->m_bvs[h].rank0(rid);
+        const int l0 = this->m_bvs[h].rank0(lid);
+        const int r0 = this->m_bvs[h].rank0(rid);
         if (k < r0 - l0) {
           lid = l0;
           rid = r0;
@@ -170,8 +170,8 @@ namespace tools {
 
       std::vector<std::tuple<int, int, int>> res(this->lg());
       for (int h = this->lg(); h --> 0;) {
-        const auto l0 = this->m_bvs[h].rank0(lid);
-        const auto r0 = this->m_bvs[h].rank0(rid);
+        const int l0 = this->m_bvs[h].rank0(lid);
+        const int r0 = this->m_bvs[h].rank0(rid);
         if ((uid >> h) & 1) {
           res[h] = std::make_tuple(h, l0, r0);
           lid += this->m_bvs[h].zeros() - l0;
@@ -202,8 +202,8 @@ namespace tools {
 
       int res = 0;
       for (int h = this->lg(); h --> 0;) {
-        const auto l0 = this->m_bvs[h].rank0(lid);
-        const auto r0 = this->m_bvs[h].rank0(rid);
+        const int l0 = this->m_bvs[h].rank0(lid);
+        const int r0 = this->m_bvs[h].rank0(rid);
         if ((uid >> h) & 1) {
           res += r0 - l0;
           lid += this->m_bvs[h].zeros() - l0;
@@ -251,8 +251,8 @@ namespace tools {
       --k;
 
       for (int h = this->lg(); h --> 0;) {
-        const auto l0 = this->m_bvs[h].rank0(lid);
-        const auto r0 = this->m_bvs[h].rank0(rid);
+        const int l0 = this->m_bvs[h].rank0(lid);
+        const int r0 = this->m_bvs[h].rank0(rid);
         if (k < r0 - l0) {
           lid = l0;
           rid = r0;
@@ -276,8 +276,8 @@ namespace tools {
       if (k == rid - lid) return std::ranges::subrange(this->m_is.cend(), this->m_is.cend());
 
       for (int h = this->lg(); h --> 0;) {
-        const auto l0 = this->m_bvs[h].rank0(lid);
-        const auto r0 = this->m_bvs[h].rank0(rid);
+        const int l0 = this->m_bvs[h].rank0(lid);
+        const int r0 = this->m_bvs[h].rank0(rid);
         if (k < r0 - l0) {
           lid = l0;
           rid = r0;

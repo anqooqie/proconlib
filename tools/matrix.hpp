@@ -82,7 +82,7 @@ namespace tools {
     matrix(const int rows, const int cols) requires variable_sized : Base(rows, cols) {}
     matrix(const int rows, const int cols, const T& value) requires variable_sized : Base(rows, cols, value) {}
     matrix(const std::initializer_list<std::initializer_list<T>> il) requires (!variable_sized) {
-      assert(il.size() == this->rows());
+      assert(std::ssize(il) == this->rows());
       assert(std::ranges::all_of(il, [&](const auto& row) { return std::ssize(row) == this->cols(); }));
       for (int r = 0; r < this->rows(); ++r) {
         std::ranges::copy(il.begin()[r], (*this)[r]);
@@ -150,7 +150,7 @@ namespace tools {
       return result;
     }
     friend tools::vector<T, N> operator*(const Mat& lhs, const tools::vector<T, M>& rhs) {
-      assert(lhs.cols() == rhs.size());
+      assert(lhs.cols() == std::ssize(rhs));
       auto result = [&]() {
         if constexpr (Mat::variable_sized) {
           return tools::vector<T>(lhs.rows());
@@ -286,7 +286,7 @@ namespace tools {
     }
 
     tools::matrix<X> solve(const tools::vector<T, N>& b) const requires tools::field<R> {
-      assert(this->rows() == b.size());
+      assert(this->rows() == std::ssize(b));
       assert(this->cols() >= 1);
       auto Ab = [&]() {
         if constexpr (variable_sized) {
@@ -362,7 +362,7 @@ namespace tools {
 
     static Mat e() requires (!variable_sized && N == M) {
       Mat result{};
-      for (int i = 0; i < N; ++i) {
+      for (int i = 0; i < result.rows(); ++i) {
         result[i][i] = Mul::e();
       }
       return result;
