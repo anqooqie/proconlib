@@ -8,9 +8,17 @@ My C++ library for competitive programming.
 ## Requirements
 
 - C++23 or later.
-- GCC 14+ or Clang 20+.
+- GCC 15+ or Clang 21+.
 - `char`, `short`, `int`, and `long long` are 8, 16, 32, and 64 bits wide respectively. Their unsigned counterparts (and `signed char`) have the same widths.
 - The ordinary literal encoding is ASCII-compatible; specifically, `'a'`..`'z'` and `'A'`..`'Z'` each occupy contiguous code points.
+
+For reference, the C++ compilers of the major online judges as of 2026-12-04:
+
+- AtCoder: GCC 15.2.0, or Clang 21.1.0
+- Library Checker: GCC 15.2
+- yukicoder: GCC 15.3.0, or GCC 16.2.0
+- Aizu Online Judge: GCC 11.4.1
+- Codeforces: GCC 14
 
 Individual headers may impose additional constraints (e.g. requiring GCC). See the documentation of each header for details.
 
