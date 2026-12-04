@@ -24,7 +24,11 @@ namespace tools {
   public:
     bit_vector() {}
     explicit bit_vector(int _n) { init(_n); }
-    __attribute__((optimize("O3", "unroll-loops"))) void init(int _n) {
+    // Only GCC knows the optimize attribute; clang warns about it and ignores it
+#if defined(__GNUC__) && !defined(__clang__)
+    __attribute__((optimize("O3", "unroll-loops")))
+#endif
+    void init(int _n) {
       m_size = m_zeros = _n;
       m_block.resize(m_size / w + 1, 0);
       m_count.resize(m_block.size(), 0);
