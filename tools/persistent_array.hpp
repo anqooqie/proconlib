@@ -212,7 +212,10 @@ namespace tools {
         increment_refcnt(this->m_root);
       }
     }
-    persistent_array(tools::persistent_array<T>&& other) noexcept : m_size(other.m_size), m_root(other.m_root) {
+    persistent_array(tools::persistent_array<T>&& other) noexcept : m_size(other.m_size) {
+      if (!this->empty()) {
+        this->m_root = other.m_root;
+      }
       other.m_size = 0;
     }
     ~persistent_array() {
@@ -233,7 +236,9 @@ namespace tools {
       if (this != std::addressof(other)) {
         this->wipe();
         this->m_size = other.m_size;
-        this->m_root = other.m_root;
+        if (!this->empty()) {
+          this->m_root = other.m_root;
+        }
         other.m_size = 0;
       }
       return *this;
